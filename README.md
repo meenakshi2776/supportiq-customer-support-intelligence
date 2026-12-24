@@ -5,7 +5,7 @@ it looks and which team should handle it. It also shows complaint trends across 
 
 Built with scikit-learn and Streamlit, using classic machine learning and no paid APIs.
 
-**Live app:** not deployed yet. See [Deployment](#deployment).
+**Live app:** https://supportiq-customer-support-intelligence.streamlit.app/
 
 ![Overview page](docs/screenshots/overview.png)
 
@@ -211,11 +211,12 @@ python -m supportiq.pipeline
 
 ## Deployment
 
-The repository is ready for [Streamlit Community Cloud](https://share.streamlit.io), which is free. The models and data are included, so
+The app runs on [Streamlit Community Cloud](https://share.streamlit.io), which is free. To deploy your own copy, fork this
+repository and follow these steps. The models and data are included, so
 nothing is trained on the server.
 
 1. Sign in with GitHub and choose **Create app**.
-2. Select this repository, branch `main` and main file `app.py`.
+2. Select your repository, branch `main` and main file `app.py`.
 3. Under **Advanced settings**, choose Python **3.13**.
 4. Deploy, then set the app to public in its sharing settings if it is not already.
 
