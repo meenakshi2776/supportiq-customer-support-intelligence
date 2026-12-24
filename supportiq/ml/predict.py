@@ -4,7 +4,6 @@ import re
 from dataclasses import dataclass
 
 import joblib
-import numpy as np
 
 from supportiq import config
 from supportiq.data.text import has_words, normalise
@@ -30,6 +29,7 @@ class Prediction:
     department: str
     priority: Priority
     needs_review: bool
+    tone: str  # sentiment used for the priority rules
     known_words: int
 
     @property
@@ -80,10 +80,18 @@ class TicketAnalyser:
             ) from error
 
     def analyse(self, message: str) -> Prediction:
-        message = validate(message)
-        text = normalise(message)
-        sentiment_scores = self._scores(self.sentiment_model, text)
-        category_scores = self._scores(self.category_model, text)
+        return self.analyse_many([validate(message)])[0]
+
+    def analyse_many(self, messages: list[str]) -> list[Prediction]:
+        """Score messages in one pass. They must already be validated."""
+        texts = [normalise(message) for message in messages]
+        sentiment = self._scores(self.sentiment_model, texts)
+        category = self._scores(self.category_model, texts)
+        return [self._combine(*row) for row in zip(messages, texts, sentiment, category, strict=True)]
+
+    def _combine(
+        self, message: str, text: str, sentiment_scores: dict[str, float], category_scores: dict[str, float]
+    ) -> Prediction:
         sentiment = max(sentiment_scores, key=sentiment_scores.get)
         topic = max(category_scores, key=category_scores.get)
         topic_is_clear = category_scores[topic] >= config.REVIEW_THRESHOLD
@@ -112,6 +120,7 @@ class TicketAnalyser:
             priority=score_priority(message, tone, category),
             needs_review=sentiment_scores[sentiment] < config.REVIEW_THRESHOLD
             or (sentiment == "Negative" and not topic_is_clear),
+            tone=tone,
             known_words=len(tokens & self._vocabulary.keys()),
         )
 
@@ -130,6 +139,6 @@ class TicketAnalyser:
         return list(zip(words, [float(c) for c in change] + [0.0] * len(words), strict=False))
 
     @staticmethod
-    def _scores(model, text: str) -> dict[str, float]:
-        values = np.asarray(model.predict_proba([text]))[0]
-        return {str(k): float(v) for k, v in zip(model.classes_, values, strict=True)}
+    def _scores(model, texts: list[str]) -> list[dict[str, float]]:
+        labels = [str(label) for label in model.classes_]
+        return [dict(zip(labels, map(float, row), strict=True)) for row in model.predict_proba(texts)]

@@ -5,7 +5,7 @@ from streamlit.testing.v1 import AppTest
 
 from supportiq import config
 
-PAGES = ["overview", "analytics", "analyse", "explorer", "performance", "about"]
+PAGES = ["overview", "analytics", "analyse", "upload", "explorer", "performance", "about"]
 
 
 def open_page(name: str) -> AppTest:
@@ -89,3 +89,73 @@ def test_analytics_controls(step, measure):
     app.selectbox[2].select(step)
     app.selectbox[3].select(measure).run()
     assert not app.exception
+
+
+def upload(content: bytes, name: str = "mine.csv") -> AppTest:
+    app = open_page("upload")
+    app.file_uploader[0].set_value((name, content, "text/csv")).run()
+    return app
+
+
+def analysed(content: bytes) -> AppTest:
+    app = upload(content)
+    return next(b for b in app.button if b.label.startswith("Analyse")).click().run()
+
+
+def page_with_upload(name: str, source: AppTest) -> AppTest:
+    page = AppTest.from_file(str(config.ROOT / "app_pages" / f"{name}.py"), default_timeout=60)
+    page.session_state["upload"] = source.session_state["upload"]
+    page.session_state["source"] = "Your upload"
+    return page.run()
+
+
+SAMPLE = config.SAMPLE_UPLOAD_PATH.read_bytes()
+UPLOADS = {
+    "sample": SAMPLE,
+    "no dates": b"message\nMy bag is lost\nGreat crew, thanks\n",
+    "one ticket": b"message,date\nMy bag is lost and nobody helps,2026-01-05\n",
+    "praise only": b"message\nThank you, amazing crew!\n",
+    "long period": b"date,message\n2024-01-05,Lost my bag again\n2026-02-07,Flight cancelled and no help\n",
+}
+
+
+@pytest.mark.parametrize("kind", UPLOADS)
+@pytest.mark.parametrize("name", ["overview", "analytics", "explorer"])
+def test_reports_work_with_uploads(kind, name):
+    source = analysed(UPLOADS[kind])
+    assert not source.exception and not source.error
+    page = page_with_upload(name, source)
+    assert not page.exception
+    if name == "explorer":
+        assert len(table(page)) == len(source.session_state["upload"]["tickets"])
+
+
+def test_upload_does_not_change_the_original_data():
+    analysed(SAMPLE)
+    assert "14,427" in open_page("overview").subheader[0].value
+
+
+def test_upload_explains_a_bad_file():
+    app = upload(b"message\n")
+    assert not app.exception
+    assert "no tickets" in app.error[0].value
+
+
+def test_uploaded_messages_cannot_inject_markup():
+    page = page_with_upload("overview", analysed(b"message\n<script>alert(1)</script> my bag is lost\n"))
+    assert not any("<script>" in str(item.proto) for item in page.get("html"))
+
+
+def test_data_switch_works_in_both_directions():
+    app = AppTest.from_file(str(config.ROOT / "app.py"), default_timeout=60)
+    app.session_state["upload"] = analysed(SAMPLE).session_state["upload"]
+    app.session_state["source"] = "Your upload"
+    app.run()
+    for choice, total in [
+        ("Original dataset", "14,427"),
+        ("Your upload", "12 "),
+        ("Original dataset", "14,427"),
+    ]:
+        app.sidebar.radio[0].set_value(choice).run()
+        assert not app.exception
+        assert app.main.subheader[0].value.startswith(total)

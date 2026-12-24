@@ -105,22 +105,32 @@ def share_bars(
     return _style((marks + text).properties(height=34 * len(rows) + 30))
 
 
-def trend(data: pd.DataFrame, value: str, title: str, percent: bool, daily: bool) -> alt.Chart:
+def trend(
+    data: pd.DataFrame, value: str, title: str, percent: bool, daily: bool, long: bool = False
+) -> alt.Chart:
     """One measure over time with a crosshair readout."""
     number = ".0%" if percent else ",d"
-    when = "%a %d %b" if daily else "%a %d %b, %H:%M"
+    when = "%d %b %Y" if long else "%a %d %b" if daily else "%a %d %b, %H:%M"
     hover = alt.selection_point(
         fields=["period"], nearest=True, on="pointerover", empty=False, clear="pointerout"
     )
     x = alt.X(
         "period:T",
         title=None,
-        axis=alt.Axis(format="%a %d %b", grid=False, tickCount="day", labelOverlap=True),
+        axis=alt.Axis(
+            format="%d %b %Y" if long else "%a %d %b",
+            grid=False,
+            tickCount=6 if long else "day",
+            labelOverlap=True,
+        ),
     )
     base = alt.Chart(data).encode(x=x)
     line = base.mark_line(color=BAR, strokeWidth=2, point=daily and {"color": BAR, "size": 60}).encode(
         y=alt.Y(
-            f"{value}:Q", title=title, axis=alt.Axis(format=number, tickCount=5), scale=alt.Scale(zero=True)
+            f"{value}:Q",
+            title=title,
+            axis=alt.Axis(format=number, tickCount=5, **({} if percent else {"tickMinStep": 1})),
+            scale=alt.Scale(zero=True),
         )
     )
     tooltip = [

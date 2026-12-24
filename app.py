@@ -3,9 +3,15 @@
 import streamlit as st
 
 from supportiq import config
+from supportiq.ui.components import ORIGINAL, UPLOADED, showing_upload
 from supportiq.ui.theme import apply_theme
 
 STATIC = config.ROOT / "static"
+
+
+def use_chosen_source() -> None:
+    st.session_state.source = st.session_state.source_switch
+
 
 st.set_page_config(page_title="SupportIQ", page_icon=str(STATIC / "icon.svg"), layout="wide")
 apply_theme()
@@ -18,6 +24,7 @@ pages = {
     ],
     "Tickets": [
         st.Page("app_pages/analyse.py", title="Ticket analysis", icon=":material/rate_review:"),
+        st.Page("app_pages/upload.py", title="Upload tickets", icon=":material/upload_file:"),
         st.Page("app_pages/explorer.py", title="Ticket explorer", icon=":material/search:"),
     ],
     "Reference": [
@@ -27,5 +34,14 @@ pages = {
 }
 page = st.navigation(pages)
 with st.sidebar:
-    st.caption("Data: public tweets to US airlines, 16 to 24 February 2015. Not live.")
+    if "upload" in st.session_state:
+        # Pages also change the source, so the switch is set from it on every run.
+        st.session_state.source_switch = UPLOADED if showing_upload() else ORIGINAL
+        st.radio(
+            "Data shown in reports", [ORIGINAL, UPLOADED], key="source_switch", on_change=use_chosen_source
+        )
+    if showing_upload():
+        st.caption("Showing your uploaded tickets with predicted labels.")
+    else:
+        st.caption("Data: public tweets to US airlines, 16 to 24 February 2015. Not live.")
 page.run()

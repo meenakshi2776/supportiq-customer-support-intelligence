@@ -28,7 +28,18 @@ def _read_tickets() -> pd.DataFrame:
     return tickets
 
 
+ORIGINAL, UPLOADED = "Original dataset", "Your upload"
+
+
+def showing_upload() -> bool:
+    """True when the reporting pages should use the uploaded tickets."""
+    return st.session_state.get("source") == UPLOADED and "upload" in st.session_state
+
+
 def get_tickets() -> pd.DataFrame:
+    """Tickets for the reporting pages: the original dataset or this visitor's upload."""
+    if showing_upload():
+        return st.session_state.upload["tickets"]
     try:
         return _read_tickets()
     except FileNotFoundError as error:
@@ -67,6 +78,15 @@ def get_analyser() -> TicketAnalyser:
 def page_header(title: str, lede: str) -> None:
     st.title(title, anchor=False)
     st.html(f'<p class="siq-lede">{escape(lede)}</p>')
+
+
+def upload_notice() -> None:
+    if showing_upload():
+        st.info(
+            f"Showing your upload, “{st.session_state.upload['name']}”. Sentiment and category are model "
+            "predictions, not labels checked by people.",
+            icon=":material/upload_file:",
+        )
 
 
 def empty_state(message: str) -> None:

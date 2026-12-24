@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_PATH = ROOT / "data" / "raw" / "Tweets.csv"
+SAMPLE_UPLOAD_PATH = ROOT / "data" / "sample_tickets.csv"
 TICKETS_PATH = ROOT / "data" / "processed" / "tickets.csv"
 MODEL_DIR = ROOT / "models"
 REPORT_DIR = ROOT / "reports"
@@ -15,6 +16,7 @@ EDA_PATH = REPORT_DIR / "eda.json"
 SEED = 42
 N_FOLDS = 5
 MAX_MESSAGE_CHARS = 2000
+MAX_UPLOAD_ROWS = 5000
 
 # Two unrelated repositories carry byte-identical copies of the Kaggle file.
 # Both URLs are pinned to a commit and the download is checked against the hash.

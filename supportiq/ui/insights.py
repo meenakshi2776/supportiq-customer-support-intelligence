@@ -15,7 +15,7 @@ def overview_findings(tickets: pd.DataFrame) -> list[str]:
 
     named = complaints[complaints["category"] != config.UNSPECIFIED]["category"].value_counts()
     top_two = named.head(2)
-    if len(top_two) == 2:
+    if len(top_two) == 2 and len(complaints) >= 10:
         findings.append(
             f"<strong>{top_two.index[0]}</strong> and <strong>{top_two.index[1].lower()}</strong> "
             f"make up {top_two.sum() / len(complaints):.0%} of complaints."
@@ -24,19 +24,24 @@ def overview_findings(tickets: pd.DataFrame) -> list[str]:
     high = tickets[tickets["priority"] == "High"]
     if len(high):
         department = high["department"].value_counts()
+        count = "1 ticket is" if len(high) == 1 else f"{len(high):,} tickets are"
         findings.append(
-            f"<strong>{len(high):,} tickets are high priority.</strong> {department.index[0]} "
-            f"would receive the most, with {department.iloc[0]:,}."
+            f"<strong>{count} high priority.</strong>"
+            + (
+                f" {department.index[0]} would receive the most, with {department.iloc[0]:,}."
+                if len(department) == 1 or department.iloc[0] > department.iloc[1]
+                else ""
+            )
         )
-        rate = (
-            tickets[tickets["category"].isin(config.CATEGORIES)]
-            .groupby("category")["priority"]
-            .agg(lambda p: (p == "High").mean())
-        )
-        findings.append(
-            f"<strong>{rate.idxmax()}</strong> complaints are the most likely to be high priority: "
-            f"{rate.max():.0%} of them, against {len(high) / len(tickets):.0%} of all tickets."
-        )
+        # A rate from a handful of tickets says little, so small categories are skipped.
+        sizeable = complaints[complaints["category"].isin(config.CATEGORIES)]
+        sizeable = sizeable[sizeable.groupby("category")["category"].transform("size") >= 10]
+        rate = sizeable.groupby("category")["priority"].agg(lambda p: (p == "High").mean())
+        if len(rate) and rate.max() > 0:
+            findings.append(
+                f"<strong>{rate.idxmax()}</strong> complaints are the most likely to be high priority: "
+                f"{rate.max():.0%} of them, against {len(high) / len(tickets):.0%} of all tickets."
+            )
 
     if tickets["airline"].nunique() > 1:
         large = tickets.groupby("airline").filter(lambda g: len(g) >= config.MIN_AIRLINE_TICKETS)

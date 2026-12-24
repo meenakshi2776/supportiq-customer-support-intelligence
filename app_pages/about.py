@@ -27,6 +27,9 @@ It is a portfolio project, not a product in use at an airline.
 The Overview, Analytics and Ticket explorer pages use the labels people gave the tickets, not model
 predictions. Priority and department are computed from those labels.
 
+Tickets added on the Upload tickets page are the exception: their sentiment and category are predictions. They
+are analysed in memory for one visit and never mixed with the original dataset.
+
 ### Dataset
 
 [Twitter US Airline Sentiment]({config.DATASET_PAGE}), published by CrowdFlower (later Figure Eight)

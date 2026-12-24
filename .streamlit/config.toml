@@ -1,6 +1,8 @@
 [server]
 enableStaticServing = true
 headless = true
+# Megabytes. The upload page also limits the number of rows.
+maxUploadSize = 5
 
 [browser]
 gatherUsageStats = false
@@ -31,7 +33,7 @@ backgroundColor = "#10333a"
 secondaryBackgroundColor = "#1c464e"
 textColor = "#e3ecec"
 primaryColor = "#f3b54a"
-borderColor = "#10333a"
+borderColor = "#7fa9b3"
 
 [[theme.fontFaces]]
 family = "Public Sans"
