@@ -1,5 +1,8 @@
 # Data
 
+`sample_tickets.csv` holds messages written for this demo, to try the upload page. They are not real tickets.
+Everything below is about the real dataset.
+
 `processed/tickets.csv` is derived from
 [Twitter US Airline Sentiment](https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment),
 published by CrowdFlower (later Figure Eight).

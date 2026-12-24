@@ -28,6 +28,7 @@ and patterns across thousands of complaints are hard to see one ticket at a time
 | Overview | Ticket totals, sentiment, priority, categories and findings computed from the data |
 | Analytics | Complaint trend by hour, 6 hours or day, repeated phrases, airline and category comparisons |
 | Ticket analysis | Enter a message to get sentiment, category, priority, department and the words behind the result |
+| Upload tickets | Upload a CSV of up to 5,000 of your own tickets, get predictions for each, and view them on the reporting pages |
 | Ticket explorer | Search and filter every ticket, open the details, export to CSV |
 | Model performance | Model comparison, confusion matrix, classification report, calibration and errors |
 | About | Data, method and limitations |
@@ -50,6 +51,17 @@ and patterns across thousands of complaints are hard to see one ticket at a time
 | Analytics | Model performance |
 |---|---|
 | ![Analytics](docs/screenshots/analytics.png) | ![Model performance](docs/screenshots/model-performance.png) |
+
+![Upload tickets](docs/screenshots/upload-tickets.png)
+
+### Uploading your own tickets
+
+The file needs a header row and one column of messages. A date column is optional and adds the trend chart. Try it
+with [data/sample_tickets.csv](data/sample_tickets.csv), whose messages were written for this demo.
+
+- Uploads are analysed in memory for one visit. They are not saved or added to the original dataset.
+- Sentiment and category are predictions, and the app labels them that way. They do not change the evaluation results.
+- Links, emails, phone numbers and booking references are masked before results are shown.
 
 ## Dataset
 
@@ -78,7 +90,7 @@ supportiq/
   config.py             Paths, labels and constants
   pipeline.py           Rebuilds data, models and reports
   eda.py                Exploratory summary
-  data/                 Download, text repair and masking, cleaning
+  data/                 Download, text repair and masking, cleaning, uploads
   ml/                   Features, training, evaluation, errors, priority rules, prediction
   ui/                   Theme, components, charts and findings
 data/processed/         Cleaned tickets
@@ -236,6 +248,7 @@ No secrets are needed.
 
 - Allow several categories per ticket.
 - Test on messages from another channel or industry.
+- Store submitted tickets in a database, with access control.
 - Collect priority labels from support staff and compare the rules with them.
 - Collect more examples of the smallest classes.
 
