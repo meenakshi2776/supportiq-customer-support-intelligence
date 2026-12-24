@@ -1,0 +1,693 @@
+{
+  "sentiment": {
+    "selected_model": "Linear SVM",
+    "settings": {
+      "features": "words + characters",
+      "C": 0.1,
+      "class_weight": "balanced"
+    },
+    "labels": [
+      "Negative",
+      "Neutral",
+      "Positive"
+    ],
+    "train_rows": 11542,
+    "test_rows": 2885,
+    "train_customers": 6000,
+    "test_customers": 1546,
+    "comparison": [
+      {
+        "model": "Majority class baseline",
+        "settings": {},
+        "cv_macro_f1": 0.2574194316719212,
+        "cv_std": 5.045433179199888e-05,
+        "test_macro_f1": 0.2574468085106383,
+        "test_accuracy": 0.6291161178509532,
+        "search_seconds": 1.6
+      },
+      {
+        "model": "Multinomial Naive Bayes",
+        "settings": {
+          "features": "words + characters",
+          "alpha": 0.05
+        },
+        "cv_macro_f1": 0.7295814339122604,
+        "cv_std": 0.011501729697260186,
+        "test_macro_f1": 0.7453229360092296,
+        "test_accuracy": 0.810051993067591,
+        "search_seconds": 19.8
+      },
+      {
+        "model": "Complement Naive Bayes",
+        "settings": {
+          "features": "words + characters",
+          "alpha": 0.2
+        },
+        "cv_macro_f1": 0.735440812724329,
+        "cv_std": 0.008465030250451944,
+        "test_macro_f1": 0.7518289430828448,
+        "test_accuracy": 0.8121317157712306,
+        "search_seconds": 15.8
+      },
+      {
+        "model": "Logistic Regression",
+        "settings": {
+          "features": "words + characters",
+          "alpha": 1.0,
+          "class_weight": "balanced"
+        },
+        "cv_macro_f1": 0.7602928476089205,
+        "cv_std": 0.014729433067767845,
+        "test_macro_f1": 0.7635331904526961,
+        "test_accuracy": 0.8107452339688042,
+        "search_seconds": 62.1
+      },
+      {
+        "model": "Linear SVM",
+        "settings": {
+          "features": "words + characters",
+          "C": 0.1,
+          "class_weight": "balanced"
+        },
+        "cv_macro_f1": 0.7645442674184385,
+        "cv_std": 0.015574186993123936,
+        "test_macro_f1": 0.7694540087915986,
+        "test_accuracy": 0.822530329289428,
+        "search_seconds": 45.8
+      }
+    ],
+    "test": {
+      "accuracy": 0.822530329289428,
+      "macro_f1": 0.7694540087915986,
+      "weighted_f1": 0.8212638354916921,
+      "per_class": {
+        "Negative": {
+          "precision": 0.8790322580645161,
+          "recall": 0.9008264462809917,
+          "f1": 0.889795918367347,
+          "support": 1815
+        },
+        "Neutral": {
+          "precision": 0.6823529411764706,
+          "recall": 0.6710743801652893,
+          "f1": 0.6766666666666666,
+          "support": 605
+        },
+        "Positive": {
+          "precision": 0.772093023255814,
+          "recall": 0.7139784946236559,
+          "f1": 0.7418994413407821,
+          "support": 465
+        }
+      },
+      "confusion_matrix": [
+        [
+          1635,
+          124,
+          56
+        ],
+        [
+          157,
+          406,
+          42
+        ],
+        [
+          68,
+          65,
+          332
+        ]
+      ]
+    },
+    "test_macro_f1_interval": [
+      0.7465194789630841,
+      0.7907890776260691
+    ],
+    "confidence": {
+      "bins": [
+        {
+          "from": 0,
+          "to": 0.4,
+          "tickets": 15,
+          "mean_confidence": 0.37743592662244285,
+          "accuracy": 0.5333333333333333
+        },
+        {
+          "from": 0.4,
+          "to": 0.5,
+          "tickets": 154,
+          "mean_confidence": 0.46365717025830916,
+          "accuracy": 0.42857142857142855
+        },
+        {
+          "from": 0.5,
+          "to": 0.6,
+          "tickets": 283,
+          "mean_confidence": 0.5496092896305728,
+          "accuracy": 0.5759717314487632
+        },
+        {
+          "from": 0.6,
+          "to": 0.7,
+          "tickets": 265,
+          "mean_confidence": 0.6508070232799149,
+          "accuracy": 0.6716981132075471
+        },
+        {
+          "from": 0.7,
+          "to": 0.8,
+          "tickets": 367,
+          "mean_confidence": 0.7536384157699314,
+          "accuracy": 0.773841961852861
+        },
+        {
+          "from": 0.8,
+          "to": 0.9,
+          "tickets": 466,
+          "mean_confidence": 0.8541630106167868,
+          "accuracy": 0.8347639484978541
+        },
+        {
+          "from": 0.9,
+          "to": 1.0,
+          "tickets": 1335,
+          "mean_confidence": 0.9641961010707764,
+          "accuracy": 0.9625468164794008
+        }
+      ],
+      "expected_calibration_error": 0.013655055277351003
+    },
+    "sklearn_version": "1.10.0",
+    "top_confusions": [
+      {
+        "actual": "Neutral",
+        "predicted": "Negative",
+        "tickets": 157,
+        "share_of_actual": 0.25950413223140495
+      },
+      {
+        "actual": "Negative",
+        "predicted": "Neutral",
+        "tickets": 124,
+        "share_of_actual": 0.06831955922865014
+      },
+      {
+        "actual": "Positive",
+        "predicted": "Negative",
+        "tickets": 68,
+        "share_of_actual": 0.14623655913978495
+      },
+      {
+        "actual": "Positive",
+        "predicted": "Neutral",
+        "tickets": 65,
+        "share_of_actual": 0.13978494623655913
+      },
+      {
+        "actual": "Negative",
+        "predicted": "Positive",
+        "tickets": 56,
+        "share_of_actual": 0.03085399449035813
+      },
+      {
+        "actual": "Neutral",
+        "predicted": "Positive",
+        "tickets": 42,
+        "share_of_actual": 0.06942148760330578
+      }
+    ],
+    "by_agreement": [
+      {
+        "group": "Labellers agreed fully",
+        "tickets": 2085,
+        "accuracy": 0.9016786570743405,
+        "macro_f1": 0.8567567925937541
+      },
+      {
+        "group": "Labellers disagreed",
+        "tickets": 800,
+        "accuracy": 0.61625,
+        "macro_f1": 0.5909580478956865
+      }
+    ],
+    "confident_mistakes": [
+      {
+        "ticket_id": "T-07299",
+        "message": "@united I tried. We were hung up on, twice. After speaking with someone, then put on hold for 45 minutes. No resolution.",
+        "actual": "Neutral",
+        "predicted": "Negative",
+        "confidence": 0.998
+      },
+      {
+        "ticket_id": "T-04015",
+        "message": "@JetBlue thanks for the help",
+        "actual": "Neutral",
+        "predicted": "Positive",
+        "confidence": 0.997
+      },
+      {
+        "ticket_id": "T-07333",
+        "message": "@SouthwestAir I was under the impression when there is an 8 hour delay in your flight because of equipment failure, compensation is offered?",
+        "actual": "Neutral",
+        "predicted": "Negative",
+        "confidence": 0.995
+      },
+      {
+        "ticket_id": "T-11843",
+        "message": "@SouthwestAir thanks!!",
+        "actual": "Neutral",
+        "predicted": "Positive",
+        "confidence": 0.995
+      },
+      {
+        "ticket_id": "T-14196",
+        "message": "@USAirways we even offered to fly in to another airport and they said they couldn't do that. No explanation why they can't.",
+        "actual": "Neutral",
+        "predicted": "Negative",
+        "confidence": 0.994
+      },
+      {
+        "ticket_id": "T-09967",
+        "message": "@AmericanAir 48 hours and still no bag. Could have flown to Costa Rica and back by now. I had gifts for my family in my bags.",
+        "actual": "Neutral",
+        "predicted": "Negative",
+        "confidence": 0.993
+      },
+      {
+        "ticket_id": "T-12762",
+        "message": "@AmericanAir thanks. I actually made it, my connection flight was delayed. Guess all delays are not a bad thing. [link]",
+        "actual": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.993
+      },
+      {
+        "ticket_id": "T-14416",
+        "message": "@USAirways never received such horrible service or treated so poorly as Richard P. today. No excuse for attitude & ripping up our tickets!",
+        "actual": "Neutral",
+        "predicted": "Negative",
+        "confidence": 0.992
+      }
+    ]
+  },
+  "category": {
+    "selected_model": "Linear SVM",
+    "settings": {
+      "features": "words + characters",
+      "C": 0.03,
+      "class_weight": "balanced"
+    },
+    "labels": [
+      "Customer service",
+      "Flight delay",
+      "Flight cancellation",
+      "Baggage",
+      "Onboard experience",
+      "Booking and website",
+      "Staff conduct",
+      "Queues and waiting"
+    ],
+    "train_rows": 6318,
+    "test_rows": 1580,
+    "train_customers": 3581,
+    "test_customers": 897,
+    "comparison": [
+      {
+        "model": "Majority class baseline",
+        "settings": {},
+        "cv_macro_f1": 0.0667633253960257,
+        "cv_std": 4.18699772487166e-05,
+        "test_macro_f1": 0.06679035250463822,
+        "test_accuracy": 0.36455696202531646,
+        "search_seconds": 0.6
+      },
+      {
+        "model": "Multinomial Naive Bayes",
+        "settings": {
+          "features": "words + characters",
+          "alpha": 0.05
+        },
+        "cv_macro_f1": 0.5306807134382538,
+        "cv_std": 0.02247478621907683,
+        "test_macro_f1": 0.5702093317073422,
+        "test_accuracy": 0.6588607594936708,
+        "search_seconds": 12.5
+      },
+      {
+        "model": "Complement Naive Bayes",
+        "settings": {
+          "features": "words + characters",
+          "alpha": 0.2
+        },
+        "cv_macro_f1": 0.5393587321010409,
+        "cv_std": 0.023649762748526086,
+        "test_macro_f1": 0.5589769723158122,
+        "test_accuracy": 0.6797468354430379,
+        "search_seconds": 9.9
+      },
+      {
+        "model": "Logistic Regression",
+        "settings": {
+          "features": "words + characters",
+          "alpha": 1.0,
+          "class_weight": "balanced"
+        },
+        "cv_macro_f1": 0.5966280461590039,
+        "cv_std": 0.017632883339553252,
+        "test_macro_f1": 0.5919928684440012,
+        "test_accuracy": 0.660759493670886,
+        "search_seconds": 70.8
+      },
+      {
+        "model": "Linear SVM",
+        "settings": {
+          "features": "words + characters",
+          "C": 0.03,
+          "class_weight": "balanced"
+        },
+        "cv_macro_f1": 0.6085070486361422,
+        "cv_std": 0.02201482656949705,
+        "test_macro_f1": 0.5972115649553331,
+        "test_accuracy": 0.6765822784810127,
+        "search_seconds": 30.6
+      }
+    ],
+    "test": {
+      "accuracy": 0.6765822784810127,
+      "macro_f1": 0.5972115649553331,
+      "weighted_f1": 0.6810243937563459,
+      "per_class": {
+        "Customer service": {
+          "precision": 0.78125,
+          "recall": 0.6944444444444444,
+          "f1": 0.7352941176470589,
+          "support": 576
+        },
+        "Flight delay": {
+          "precision": 0.7345679012345679,
+          "recall": 0.7212121212121212,
+          "f1": 0.72782874617737,
+          "support": 330
+        },
+        "Flight cancellation": {
+          "precision": 0.7176470588235294,
+          "recall": 0.7349397590361446,
+          "f1": 0.7261904761904762,
+          "support": 166
+        },
+        "Baggage": {
+          "precision": 0.7005649717514124,
+          "recall": 0.779874213836478,
+          "f1": 0.7380952380952381,
+          "support": 159
+        },
+        "Onboard experience": {
+          "precision": 0.5566037735849056,
+          "recall": 0.5175438596491229,
+          "f1": 0.5363636363636364,
+          "support": 114
+        },
+        "Booking and website": {
+          "precision": 0.46616541353383456,
+          "recall": 0.5961538461538461,
+          "f1": 0.5232067510548524,
+          "support": 104
+        },
+        "Staff conduct": {
+          "precision": 0.48598130841121495,
+          "recall": 0.5473684210526316,
+          "f1": 0.5148514851485149,
+          "support": 95
+        },
+        "Queues and waiting": {
+          "precision": 0.23529411764705882,
+          "recall": 0.3333333333333333,
+          "f1": 0.27586206896551724,
+          "support": 36
+        }
+      },
+      "confusion_matrix": [
+        [
+          400,
+          28,
+          27,
+          10,
+          14,
+          47,
+          33,
+          17
+        ],
+        [
+          35,
+          238,
+          4,
+          13,
+          13,
+          6,
+          6,
+          15
+        ],
+        [
+          9,
+          15,
+          122,
+          1,
+          6,
+          7,
+          5,
+          1
+        ],
+        [
+          14,
+          6,
+          1,
+          124,
+          6,
+          4,
+          4,
+          0
+        ],
+        [
+          14,
+          16,
+          4,
+          8,
+          59,
+          5,
+          7,
+          1
+        ],
+        [
+          19,
+          6,
+          8,
+          4,
+          3,
+          62,
+          0,
+          2
+        ],
+        [
+          16,
+          6,
+          2,
+          9,
+          5,
+          2,
+          52,
+          3
+        ],
+        [
+          5,
+          9,
+          2,
+          8,
+          0,
+          0,
+          0,
+          12
+        ]
+      ]
+    },
+    "test_macro_f1_interval": [
+      0.5674739260536804,
+      0.6273508205740206
+    ],
+    "confidence": {
+      "bins": [
+        {
+          "from": 0,
+          "to": 0.4,
+          "tickets": 287,
+          "mean_confidence": 0.31390696642637145,
+          "accuracy": 0.34843205574912894
+        },
+        {
+          "from": 0.4,
+          "to": 0.5,
+          "tickets": 162,
+          "mean_confidence": 0.44704640151233815,
+          "accuracy": 0.4444444444444444
+        },
+        {
+          "from": 0.5,
+          "to": 0.6,
+          "tickets": 131,
+          "mean_confidence": 0.548746215656258,
+          "accuracy": 0.5801526717557252
+        },
+        {
+          "from": 0.6,
+          "to": 0.7,
+          "tickets": 139,
+          "mean_confidence": 0.6479982318343055,
+          "accuracy": 0.6115107913669064
+        },
+        {
+          "from": 0.7,
+          "to": 0.8,
+          "tickets": 149,
+          "mean_confidence": 0.7504456643478431,
+          "accuracy": 0.7114093959731543
+        },
+        {
+          "from": 0.8,
+          "to": 0.9,
+          "tickets": 183,
+          "mean_confidence": 0.8550571582031274,
+          "accuracy": 0.8142076502732241
+        },
+        {
+          "from": 0.9,
+          "to": 1.0,
+          "tickets": 529,
+          "mean_confidence": 0.9684670086800932,
+          "accuracy": 0.9092627599243857
+        }
+      ],
+      "expected_calibration_error": 0.040586790623670294
+    },
+    "sklearn_version": "1.10.0",
+    "top_confusions": [
+      {
+        "actual": "Customer service",
+        "predicted": "Booking and website",
+        "tickets": 47,
+        "share_of_actual": 0.08159722222222222
+      },
+      {
+        "actual": "Flight delay",
+        "predicted": "Customer service",
+        "tickets": 35,
+        "share_of_actual": 0.10606060606060606
+      },
+      {
+        "actual": "Customer service",
+        "predicted": "Staff conduct",
+        "tickets": 33,
+        "share_of_actual": 0.057291666666666664
+      },
+      {
+        "actual": "Customer service",
+        "predicted": "Flight delay",
+        "tickets": 28,
+        "share_of_actual": 0.04861111111111111
+      },
+      {
+        "actual": "Customer service",
+        "predicted": "Flight cancellation",
+        "tickets": 27,
+        "share_of_actual": 0.046875
+      },
+      {
+        "actual": "Booking and website",
+        "predicted": "Customer service",
+        "tickets": 19,
+        "share_of_actual": 0.18269230769230768
+      }
+    ],
+    "by_agreement": [
+      {
+        "group": "Labellers agreed fully",
+        "tickets": 1312,
+        "accuracy": 0.698170731707317,
+        "macro_f1": 0.6186113119863509
+      },
+      {
+        "group": "Labellers disagreed",
+        "tickets": 268,
+        "accuracy": 0.5708955223880597,
+        "macro_f1": 0.4852318588900903
+      }
+    ],
+    "confident_mistakes": [
+      {
+        "ticket_id": "T-12877",
+        "message": "@united Why tell us flight is delayed, then tell us it's on time again with 20 min to spare? Don't say it's delayed unless you're sure!",
+        "actual": "Staff conduct",
+        "predicted": "Flight delay",
+        "confidence": 0.999
+      },
+      {
+        "ticket_id": "T-00005",
+        "message": "@SouthwestAir its cool that my bags take a bit longer, dont give me baggage blue balls-turn the carousel on, tell me it's coming, then not.",
+        "actual": "Customer service",
+        "predicted": "Baggage",
+        "confidence": 0.998
+      },
+      {
+        "ticket_id": "T-01607",
+        "message": "@SouthwestAir There is no option just to cancel? I don't want to change flight, I want to cancel.",
+        "actual": "Customer service",
+        "predicted": "Flight cancellation",
+        "confidence": 0.997
+      },
+      {
+        "ticket_id": "T-05847",
+        "message": "@SouthwestAir - been on hold forever. My first flight was cancelled but my 2nd flight is still on time - HELP!",
+        "actual": "Customer service",
+        "predicted": "Flight cancellation",
+        "confidence": 0.997
+      },
+      {
+        "ticket_id": "T-06509",
+        "message": "@JetBlue how long does it take for a bag to get to the baggage belt!!!!!#toolong of a wait",
+        "actual": "Queues and waiting",
+        "predicted": "Baggage",
+        "confidence": 0.997
+      },
+      {
+        "ticket_id": "T-05999",
+        "message": "@USAirways enormous lines at customer service and two agents what kind of service is that .. [link]",
+        "actual": "Queues and waiting",
+        "predicted": "Customer service",
+        "confidence": 0.996
+      },
+      {
+        "ticket_id": "T-09181",
+        "message": "@AmericanAir I have a canceled flight tomorrow morning and the 800 number did nothing! Please! I just want to go home!",
+        "actual": "Customer service",
+        "predicted": "Flight cancellation",
+        "confidence": 0.994
+      },
+      {
+        "ticket_id": "T-03276",
+        "message": "@SouthwestAir suggestion- shades on the windows @customer so travelers won't have to watch ur luggage handlers throwing their bags around",
+        "actual": "Staff conduct",
+        "predicted": "Baggage",
+        "confidence": 0.994
+      }
+    ]
+  },
+  "text_repair_check": {
+    "rows": 7903,
+    "affected_rows": 1262,
+    "macro_f1": {
+      "trained_and_tested_damaged": 0.6077417731389083,
+      "trained_and_tested_repaired": 0.6110360086364315,
+      "trained_damaged_used_on_real": 0.6042018863577147
+    },
+    "accuracy_on_affected_rows": {
+      "trained_damaged_used_on_real": 0.7139553495304096,
+      "trained_and_tested_repaired": 0.7417772286538312
+    }
+  }
+}

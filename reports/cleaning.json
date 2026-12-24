@@ -1,0 +1,11 @@
+{
+  "raw_rows": 14640,
+  "dropped_missing_text_or_label": 0,
+  "dropped_duplicate_ids": 155,
+  "messages_repaired": 1525,
+  "dropped_no_words": 2,
+  "dropped_same_customer_same_text": 56,
+  "airline_corrected_to_jetblue": 2202,
+  "final_rows": 14427,
+  "customer_groups": 7546
+}

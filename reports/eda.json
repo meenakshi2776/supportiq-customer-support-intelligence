@@ -1,0 +1,79 @@
+{
+  "raw_rows": 14640,
+  "missing_share_raw": {
+    "tweet_id": 0.0,
+    "airline_sentiment": 0.0,
+    "airline_sentiment_confidence": 0.0,
+    "negativereason": 0.3731,
+    "negativereason_confidence": 0.2813,
+    "airline": 0.0,
+    "airline_sentiment_gold": 0.9973,
+    "name": 0.0,
+    "negativereason_gold": 0.9978,
+    "retweet_count": 0.0,
+    "text": 0.0,
+    "tweet_coord": 0.9304,
+    "tweet_created": 0.0,
+    "tweet_location": 0.3233,
+    "user_timezone": 0.3292
+  },
+  "tickets": 14427,
+  "period": [
+    "2015-02-16 23:36:05",
+    "2015-02-24 11:53:37"
+  ],
+  "sentiment": {
+    "Negative": 9075,
+    "Neutral": 3029,
+    "Positive": 2323
+  },
+  "category": {
+    "Customer service": 2878,
+    "Flight delay": 1652,
+    "Unspecified complaint": 1177,
+    "Flight cancellation": 830,
+    "Baggage": 792,
+    "Onboard experience": 573,
+    "Booking and website": 522,
+    "Staff conduct": 475,
+    "Queues and waiting": 176
+  },
+  "priority": {
+    "Low": 10646,
+    "Medium": 3097,
+    "High": 684
+  },
+  "airline": {
+    "United": 3815,
+    "US Airways": 2902,
+    "American": 2594,
+    "Southwest": 2408,
+    "JetBlue": 2202,
+    "Virgin America": 502,
+    "Delta": 4
+  },
+  "negative_share_by_airline": {
+    "American": 0.7182,
+    "Delta": 0.5,
+    "JetBlue": 0.4319,
+    "Southwest": 0.4917,
+    "US Airways": 0.7798,
+    "United": 0.6899,
+    "Virgin America": 0.3586
+  },
+  "coverage_starts": {
+    "American": "2015-02-22",
+    "Delta": "2015-02-19",
+    "JetBlue": "2015-02-17",
+    "Southwest": "2015-02-17",
+    "US Airways": "2015-02-17",
+    "United": "2015-02-17",
+    "Virgin America": "2015-02-17"
+  },
+  "message_length": {
+    "Negative": 122.0,
+    "Neutral": 81.0,
+    "Positive": 83.0
+  },
+  "full_label_agreement_share": 0.7159
+}
