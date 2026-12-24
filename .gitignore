@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.vscode/
+.idea/
+
+# Raw export holds account names and locations. It is downloaded, never committed.
+data/raw/
+
+.streamlit/secrets.toml
+.env
