@@ -32,6 +32,18 @@ DATASET_PAGE = "https://www.kaggle.com/datasets/crowdflower/twitter-airline-sent
 DATASET_LICENCE = "CC BY-NC-SA 4.0"
 DATASET_LICENCE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
+# Both links are public by design. The feed holds approved messages only.
+LIVE_FORM_URL = (
+    "https://docs.google.com/forms/d/e/1FAIpQLSfPSmPz-4N97kHRQ-Yx8RCCUouIpCJ3vPhhx1sbCfwnn_2quQ/viewform"
+)
+LIVE_FEED_URL = (
+    "https://docs.google.com/spreadsheets/d/e/"
+    "2PACX-1vT3O1_Av2Nus-tI62PEbfaMXz9a-HjH3D3E1m4LCNFEcWSk8nDM-hREpm55yGM231-OmcJxmdAG7gpC"
+    "/pub?gid=1462572864&single=true&output=csv"
+)
+LIVE_TIME_ZONE = "Asia/Kolkata"
+LIVE_CACHE_SECONDS = 120
+
 SENTIMENTS = ["Negative", "Neutral", "Positive"]
 PRIORITIES = ["High", "Medium", "Low"]
 

@@ -8,8 +8,8 @@ from supportiq.ui.components import (
     flow_row,
     get_tickets,
     page_header,
-    showing_upload,
-    upload_notice,
+    showing_predictions,
+    source_notice,
 )
 from supportiq.ui.insights import overview_findings
 from supportiq.ui.theme import PRIORITY_COLOURS, SENTIMENT_COLOURS
@@ -23,8 +23,8 @@ with title:
         "How customers felt, what they complained about and what needs attention first.",
     )
 selected = tickets
-if showing_upload():
-    upload_notice()
+if showing_predictions():
+    source_notice()
 else:
     with control:
         selected = airline_filter(tickets, "overview_airline")
@@ -44,7 +44,7 @@ st.html(
     '<div class="siq-flow">'
     + flow_row(
         "Sentiment",
-        "Predicted by the model" if showing_upload() else "Labelled by people",
+        "Predicted by the model" if showing_predictions() else "Labelled by people",
         {s: int((selected["sentiment"] == s).sum()) for s in config.SENTIMENTS},
         SENTIMENT_COLOURS,
     )
@@ -67,7 +67,7 @@ with left:
         st.altair_chart(charts.bars(counts, "Category", "Tickets", len(complaints)), theme=None)
     st.caption(
         "Negative tickets only."
-        if showing_upload()
+        if showing_predictions()
         else "Negative tickets only. “Unspecified complaint” means the labellers could not tell the reason."
     )
 with right:

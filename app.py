@@ -3,7 +3,7 @@
 import streamlit as st
 
 from supportiq import config
-from supportiq.ui.components import ORIGINAL, UPLOADED, showing_upload
+from supportiq.ui.components import LIVE, ORIGINAL, UPLOADED, active_source
 from supportiq.ui.theme import apply_theme
 
 STATIC = config.ROOT / "static"
@@ -24,6 +24,7 @@ pages = {
     ],
     "Tickets": [
         st.Page("app_pages/analyse.py", title="Ticket analysis", icon=":material/rate_review:"),
+        st.Page("app_pages/live.py", title="Live tickets", icon=":material/sensors:"),
         st.Page("app_pages/upload.py", title="Upload tickets", icon=":material/upload_file:"),
         st.Page("app_pages/explorer.py", title="Ticket explorer", icon=":material/search:"),
     ],
@@ -34,14 +35,19 @@ pages = {
 }
 page = st.navigation(pages)
 with st.sidebar:
-    if "upload" in st.session_state:
-        # Pages also change the source, so the switch is set from it on every run.
-        st.session_state.source_switch = UPLOADED if showing_upload() else ORIGINAL
-        st.radio(
-            "Data shown in reports", [ORIGINAL, UPLOADED], key="source_switch", on_change=use_chosen_source
-        )
-    if showing_upload():
-        st.caption("Showing your uploaded tickets with predicted labels.")
-    else:
-        st.caption("Data: public tweets to US airlines, 16 to 24 February 2015. Not live.")
+    # Pages also change the source, so the switch is set from it on every run.
+    st.session_state.source_switch = active_source()
+    st.radio(
+        "Data shown in reports",
+        [ORIGINAL, LIVE, *([UPLOADED] if "upload" in st.session_state else [])],
+        key="source_switch",
+        on_change=use_chosen_source,
+    )
+    st.caption(
+        {
+            ORIGINAL: "Public tweets to US airlines, 16 to 24 February 2015, labelled by people.",
+            LIVE: "Demo tickets sent through the public form, with predicted labels.",
+            UPLOADED: "Your uploaded tickets, with predicted labels.",
+        }[active_source()]
+    )
 page.run()

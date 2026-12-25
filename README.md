@@ -28,6 +28,7 @@ and patterns across thousands of complaints are hard to see one ticket at a time
 | Overview | Ticket totals, sentiment, priority, categories and findings computed from the data |
 | Analytics | Complaint trend by hour, 6 hours or day, repeated phrases, airline and category comparisons |
 | Ticket analysis | Enter a message to get sentiment, category, priority, department and the words behind the result |
+| Live tickets | Reads approved tickets from a public Google Form and predicts each one |
 | Upload tickets | Upload a CSV of up to 5,000 of your own tickets, get predictions for each, and view them on the reporting pages |
 | Ticket explorer | Search and filter every ticket, open the details, export to CSV |
 | Model performance | Model comparison, confusion matrix, classification report, calibration and errors |
@@ -53,6 +54,19 @@ and patterns across thousands of complaints are hard to see one ticket at a time
 | ![Analytics](docs/screenshots/analytics.png) | ![Model performance](docs/screenshots/model-performance.png) |
 
 ![Upload tickets](docs/screenshots/upload-tickets.png)
+
+### Live tickets
+
+Anyone can send a demo ticket through a [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfPSmPz-4N97kHRQ-Yx8RCCUouIpCJ3vPhhx1sbCfwnn_2quQ/viewform).
+The answers go to a private Google Sheet. The project owner approves each one, and only approved messages are
+published as a CSV feed that the app reads. The form does not collect names or email addresses.
+
+- These are demo submissions, not complaints to a real airline.
+- Sentiment and category are predictions. Live tickets are never mixed with the original dataset.
+- The app reads the feed at most every two minutes. Google can take a few more minutes to publish a change.
+- To use your own form, change `LIVE_FORM_URL` and `LIVE_FEED_URL` in `supportiq/config.py`.
+
+![Live tickets](docs/screenshots/live-tickets.png)
 
 ### Uploading your own tickets
 
@@ -90,7 +104,7 @@ supportiq/
   config.py             Paths, labels and constants
   pipeline.py           Rebuilds data, models and reports
   eda.py                Exploratory summary
-  data/                 Download, text repair and masking, cleaning, uploads
+  data/                 Download, text repair and masking, cleaning, uploads, live feed
   ml/                   Features, training, evaluation, errors, priority rules, prediction
   ui/                   Theme, components, charts and findings
 data/processed/         Cleaned tickets
@@ -248,7 +262,7 @@ No secrets are needed.
 
 - Allow several categories per ticket.
 - Test on messages from another channel or industry.
-- Store submitted tickets in a database, with access control.
+- Let the owner correct live predictions, and retrain on the corrections.
 - Collect priority labels from support staff and compare the rules with them.
 - Collect more examples of the smallest classes.
 

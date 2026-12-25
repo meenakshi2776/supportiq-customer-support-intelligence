@@ -1,12 +1,15 @@
 """Small building blocks shared by the pages."""
 
 import re
+from datetime import datetime
 from html import escape
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
 
 from supportiq import config
+from supportiq.data import live
 from supportiq.data.clean import load_tickets
 from supportiq.ml.predict import ModelUnavailable, TicketAnalyser
 from supportiq.ui.theme import PRIORITY_COLOURS, SENTIMENT_COLOURS
@@ -28,18 +31,51 @@ def _read_tickets() -> pd.DataFrame:
     return tickets
 
 
-ORIGINAL, UPLOADED = "Original dataset", "Your upload"
+ORIGINAL, LIVE, UPLOADED = "Original dataset", "Live tickets", "Your upload"
 
 
-def showing_upload() -> bool:
-    """True when the reporting pages should use the uploaded tickets."""
-    return st.session_state.get("source") == UPLOADED and "upload" in st.session_state
+def active_source() -> str:
+    """The data shown on the reporting pages."""
+    source = st.session_state.get("source", ORIGINAL)
+    return ORIGINAL if source == UPLOADED and "upload" not in st.session_state else source
+
+
+def showing_predictions() -> bool:
+    """True for data without human labels: live tickets and uploads."""
+    return active_source() != ORIGINAL
+
+
+@st.cache_data(ttl=config.LIVE_CACHE_SECONDS, show_spinner="Reading live tickets")
+def read_live() -> tuple[pd.DataFrame | None, datetime]:
+    """Live tickets and the time they were read. Shared by all visitors for a short time."""
+    tickets = live.load_live_tickets(_load_analyser())
+    if tickets is not None:
+        tickets["message"] = tickets["message"].map(soften)
+    return tickets, datetime.now(ZoneInfo(config.LIVE_TIME_ZONE))
+
+
+def get_live() -> tuple[pd.DataFrame | None, datetime]:
+    get_analyser()
+    try:
+        return read_live()
+    except live.LiveFeedError as error:
+        st.error(
+            f"{error} Try again in a few minutes. The other data still works.", icon=":material/cloud_off:"
+        )
+        st.stop()
 
 
 def get_tickets() -> pd.DataFrame:
-    """Tickets for the reporting pages: the original dataset or this visitor's upload."""
-    if showing_upload():
+    """Tickets for the reporting pages, from the source chosen in the sidebar."""
+    source = active_source()
+    if source == UPLOADED:
         return st.session_state.upload["tickets"]
+    if source == LIVE:
+        tickets, _ = get_live()
+        if tickets is None:
+            st.info("No live tickets have been approved yet. Choose another source in the sidebar.")
+            st.stop()
+        return tickets
     try:
         return _read_tickets()
     except FileNotFoundError as error:
@@ -80,12 +116,14 @@ def page_header(title: str, lede: str) -> None:
     st.html(f'<p class="siq-lede">{escape(lede)}</p>')
 
 
-def upload_notice() -> None:
-    if showing_upload():
+def source_notice() -> None:
+    """Say on every report when the labels are predictions."""
+    if showing_predictions():
+        live_data = active_source() == LIVE
+        name = "live tickets" if live_data else f"your upload, “{st.session_state.upload['name']}”"
         st.info(
-            f"Showing your upload, “{st.session_state.upload['name']}”. Sentiment and category are model "
-            "predictions, not labels checked by people.",
-            icon=":material/upload_file:",
+            f"Showing {name}. Sentiment and category are model predictions, not labels checked by people.",
+            icon=":material/sensors:" if live_data else ":material/upload_file:",
         )
 
 
@@ -132,6 +170,45 @@ def facts(items: list[tuple[str, str, str]]) -> None:
 def confidence_text(value: float) -> str:
     """Whole percent, never "100%": no prediction is certain."""
     return ">99% confidence" if value > 0.99 else f"{value:.0%} confidence"
+
+
+def prediction_summary(tickets: pd.DataFrame) -> None:
+    """Sentiment and priority shares for predicted tickets."""
+    st.html(
+        '<div class="siq-flow">'
+        + flow_row(
+            "Sentiment",
+            "Predicted by the model",
+            {s: int((tickets["sentiment"] == s).sum()) for s in config.SENTIMENTS},
+            SENTIMENT_COLOURS,
+        )
+        + flow_row(
+            "Priority",
+            "Set by rules",
+            {p: int((tickets["priority"] == p).sum()) for p in config.PRIORITIES},
+            PRIORITY_COLOURS,
+        )
+        + "</div>"
+    )
+
+
+def prediction_table(tickets: pd.DataFrame, with_date: bool = False) -> None:
+    columns = ["message", "sentiment", "category", "priority", "department", "needs_review"]
+    st.dataframe(
+        tickets[["ticket_id", *(["created_at"] if with_date else []), *columns]],
+        hide_index=True,
+        height=min(38 + 35 * len(tickets), 400),
+        column_config={
+            "ticket_id": st.column_config.TextColumn("Ticket", width=75),
+            "created_at": st.column_config.DatetimeColumn("Received", format="D MMM, HH:mm", width=105),
+            "message": st.column_config.TextColumn("Message", width=320 if with_date else 385),
+            "sentiment": st.column_config.TextColumn("Sentiment", width=80),
+            "category": st.column_config.TextColumn("Category", width=145),
+            "priority": st.column_config.TextColumn("Priority", width=70),
+            "department": st.column_config.TextColumn("Department", width=165),
+            "needs_review": st.column_config.CheckboxColumn("Check", width=60),
+        },
+    )
 
 
 def dot(label: str) -> str:

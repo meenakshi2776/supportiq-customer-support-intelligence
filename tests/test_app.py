@@ -4,8 +4,9 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from supportiq import config
+from supportiq.data.live import LiveFeedError
 
-PAGES = ["overview", "analytics", "analyse", "upload", "explorer", "performance", "about"]
+PAGES = ["overview", "analytics", "analyse", "live", "upload", "explorer", "performance", "about"]
 
 
 def open_page(name: str) -> AppTest:
@@ -159,3 +160,35 @@ def test_data_switch_works_in_both_directions():
         app.sidebar.radio[0].set_value(choice).run()
         assert not app.exception
         assert app.main.subheader[0].value.startswith(total)
+
+
+@pytest.mark.parametrize("name", ["overview", "analytics", "explorer"])
+def test_reports_work_with_live_tickets(name):
+    page = AppTest.from_file(str(config.ROOT / "app_pages" / f"{name}.py"), default_timeout=60)
+    page.session_state["source"] = "Live tickets"
+    page.run()
+    assert not page.exception and not page.error
+    assert "live tickets" in page.info[0].value
+
+
+def test_live_page_explains_an_empty_sheet(feed):
+    feed["content"] = b"date,message\n"
+    app = open_page("live")
+    assert not app.exception
+    assert "No tickets have been approved" in app.info[0].value
+
+
+def test_live_outage_does_not_break_the_app(feed):
+    feed["content"] = LiveFeedError("The live ticket sheet did not answer.")
+    app = open_page("live")
+    assert not app.exception
+    assert "did not answer" in app.error[0].value
+    assert "14,427" in open_page("overview").subheader[0].value
+
+
+def test_refresh_reads_the_sheet_again(feed):
+    app = open_page("live")
+    assert app.subheader[0].value.startswith("2 tickets")
+    feed["content"] = b"date,message\n2026-12-25 06:47:38,My bag is lost\n"
+    next(b for b in app.button if b.label == "Refresh").click().run()
+    assert app.subheader[0].value.startswith("1 ticket,")

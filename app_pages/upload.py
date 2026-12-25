@@ -8,8 +8,14 @@ from supportiq.data.upload import (
     guess_message_column,
     read_csv,
 )
-from supportiq.ui.components import UPLOADED, flow_row, get_analyser, page_header, soften
-from supportiq.ui.theme import PRIORITY_COLOURS, SENTIMENT_COLOURS
+from supportiq.ui.components import (
+    UPLOADED,
+    get_analyser,
+    page_header,
+    prediction_summary,
+    prediction_table,
+    soften,
+)
 
 page_header(
     "Upload tickets",
@@ -119,22 +125,7 @@ if summary["dates_missing"]:
         icon=":material/event_busy:",
     )
 
-st.html(
-    '<div class="siq-flow">'
-    + flow_row(
-        "Sentiment",
-        "Predicted by the model",
-        {s: int((tickets["sentiment"] == s).sum()) for s in config.SENTIMENTS},
-        SENTIMENT_COLOURS,
-    )
-    + flow_row(
-        "Priority",
-        "Set by rules",
-        {p: int((tickets["priority"] == p).sum()) for p in config.PRIORITIES},
-        PRIORITY_COLOURS,
-    )
-    + "</div>"
-)
+prediction_summary(tickets)
 review = int(tickets["needs_review"].sum())
 if review:
     st.write(
@@ -146,20 +137,7 @@ st.caption(
     "For other industries, the categories will often be wrong."
 )
 
-st.dataframe(
-    tickets[["ticket_id", "message", "sentiment", "category", "priority", "department", "needs_review"]],
-    hide_index=True,
-    height=min(38 + 35 * len(tickets), 400),
-    column_config={
-        "ticket_id": st.column_config.TextColumn("Ticket", width=75),
-        "message": st.column_config.TextColumn("Message", width=385),
-        "sentiment": st.column_config.TextColumn("Sentiment", width=80),
-        "category": st.column_config.TextColumn("Category", width=145),
-        "priority": st.column_config.TextColumn("Priority", width=70),
-        "department": st.column_config.TextColumn("Department", width=165),
-        "needs_review": st.column_config.CheckboxColumn("Check", width=60),
-    },
-)
+prediction_table(tickets)
 a, b, c, _ = st.columns([1.2, 1.2, 1.2, 2])
 a.download_button(
     "Download results",

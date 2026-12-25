@@ -9,16 +9,16 @@ from supportiq.ui.components import (
     empty_state,
     get_tickets,
     page_header,
-    showing_upload,
-    upload_notice,
+    showing_predictions,
+    source_notice,
 )
 from supportiq.ui.insights import common_phrases
 from supportiq.ui.theme import PRIORITY_COLOURS, SENTIMENT_COLOURS
 
 tickets = get_tickets()
-uploaded = showing_upload()
+uploaded = showing_predictions()
 page_header("Analytics", "Follow complaint trends and compare categories, airlines and priorities.")
-upload_notice()
+source_notice()
 
 ALL = "All complaints"
 has_dates = tickets["created_at"].notna().any()
@@ -75,7 +75,7 @@ if has_dates:
     if note:
         st.caption(note)
 else:
-    st.info("This upload has no dates, so there is no trend. Upload it again with a date column to see one.")
+    st.info("These tickets have no dates, so there is no trend. Upload them with a date column to see one.")
 
 left, right = st.columns(2, gap="large")
 with left:

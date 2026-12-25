@@ -7,6 +7,9 @@ from supportiq import config
 from supportiq.ml.predict import GENERAL_ENQUIRY
 from supportiq.ml.priority import score_priority
 from supportiq.ui.components import (
+    LIVE,
+    UPLOADED,
+    active_source,
     confidence_text,
     dot,
     empty_state,
@@ -14,17 +17,17 @@ from supportiq.ui.components import (
     get_tickets,
     page_header,
     points_table,
-    showing_upload,
-    upload_notice,
+    showing_predictions,
+    source_notice,
 )
 
 tickets = get_tickets()
-uploaded = showing_upload()
+uploaded = showing_predictions()
 page_header("Ticket explorer", "Search every ticket and open any one for details.")
-upload_notice()
+source_notice()
 
 # Each data source keeps its own filters, because their options differ.
-P = "u_" if uploaded else ""
+P = {LIVE: "live_", UPLOADED: "u_"}.get(active_source(), "")
 FILTERS = tuple(P + name for name in ("q", "f_category", "f_sentiment", "f_priority", "f_airline"))
 extra = GENERAL_ENQUIRY if uploaded else config.UNSPECIFIED
 
@@ -127,7 +130,13 @@ details = [
     ("Department", escape(ticket["department"]), "Follows from the category"),
 ]
 if pd.notna(received):
-    details.append(("Received", f"{received:%d %b %Y, %H:%M}", "" if uploaded else "US Pacific time"))
+    details.append(
+        (
+            "Received",
+            f"{received:%d %b %Y, %H:%M}",
+            {LIVE: "India time", UPLOADED: ""}.get(active_source(), "US Pacific time"),
+        )
+    )
 if not uploaded:
     details.append(("Airline", escape(ticket["airline"]), ""))
 facts(details)

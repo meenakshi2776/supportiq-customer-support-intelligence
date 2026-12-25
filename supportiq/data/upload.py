@@ -31,8 +31,15 @@ class UploadError(ValueError):
     """The file cannot be used. The text explains how to fix it."""
 
 
-def read_csv(content: bytes) -> pd.DataFrame:
-    """Parse a CSV saved by common spreadsheet tools. Every column is read as text."""
+class EmptyFile(UploadError):
+    """The file has a header but no rows."""
+
+
+def read_csv(content: bytes, keep_newest: bool = False) -> pd.DataFrame:
+    """Parse a CSV saved by common spreadsheet tools. Every column is read as text.
+
+    With keep_newest, a file over the row limit keeps its last rows instead of being refused.
+    """
     if not content.strip():
         raise UploadError("The file is empty. Choose a CSV with a header row and at least one ticket.")
     if b"\x00" in content[:4096]:
@@ -56,7 +63,9 @@ def read_csv(content: bytes) -> pd.DataFrame:
     table.columns = [str(name).strip() for name in table.columns]
     table = table.dropna(how="all").reset_index(drop=True)
     if table.empty:
-        raise UploadError("The file has a header but no tickets. Add at least one row.")
+        raise EmptyFile("The file has a header but no tickets. Add at least one row.")
+    if keep_newest:
+        table = table.tail(config.MAX_UPLOAD_ROWS).reset_index(drop=True)
     if len(table) > config.MAX_UPLOAD_ROWS:
         raise UploadError(
             f"The file has {len(table):,} rows. Split it into files of {config.MAX_UPLOAD_ROWS:,} or fewer."
@@ -102,6 +111,7 @@ def build_tickets(
     message_column: str,
     date_column: str | None = None,
     day_first: bool = True,
+    prefix: str = "U",
 ) -> tuple[pd.DataFrame, dict]:
     """Predict every usable row. Returns (tickets, counts for the summary)."""
     messages = table[message_column].fillna("").str.strip()
@@ -120,7 +130,7 @@ def build_tickets(
     )
     tickets = pd.DataFrame(
         {
-            "ticket_id": [f"U-{i:05d}" for i in range(1, len(masked) + 1)],
+            "ticket_id": [f"{prefix}-{i:05d}" for i in range(1, len(masked) + 1)],
             "created_at": dates.to_numpy(),
             "airline": "",
             "message": masked.to_numpy(),
